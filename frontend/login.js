@@ -1,12 +1,28 @@
 // =====================================
 // SELEÇÃO DE ELEMENTOS DO DOM
 // =====================================
-const createUserForm = document.getElementById('createUserForm');
-const userName = document.getElementById('userName');
-const userEmail = document.getElementById('userEmail');
-const userPassword = document.getElementById('userPassword');
-const createBtn = document.getElementById('createBtn');
+const sections = document.querySelectorAll('.section');
+const navBtns = document.querySelectorAll('.nav-btn');
 const messageContainer = document.getElementById('messageContainer');
+
+// Entrar
+const loginForm = document.getElementById('loginForm');
+const loginEmail = document.getElementById('loginEmail');
+const loginPassword = document.getElementById('loginPassword');
+const loginBtn = document.getElementById('loginBtn');
+
+// Criar conta
+const registerForm = document.getElementById('registerForm');
+const registerName = document.getElementById('registerName');
+const registerEmail = document.getElementById('registerEmail');
+const registerBirth = document.getElementById('registerBirth');
+const registerPassword = document.getElementById('registerPassword');
+const registerBtn = document.getElementById('registerBtn');
+
+// Esqueci a senha
+const forgotForm = document.getElementById('forgotForm');
+const forgotEmail = document.getElementById('forgotEmail');
+const forgotBtn = document.getElementById('forgotBtn');
 
 
 // =====================================
@@ -32,10 +48,49 @@ function showMessage(message, type = 'info') {
     }, 4000);
 }
 
+function setLoading(button, loading, label) {
+    button.disabled = loading;
+    button.textContent = label;
+}
+
+function todayISO() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+}
+
+async function postJson(path, body) {
+    const response = await fetch(`${API_URL}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    });
+    const data = await response.json().catch(() => ({}));
+    return { response, data };
+}
+
+// Salva o usuário (sem senha) e vai para o dashboard
+function entrar(usuario) {
+    delete usuario.senha;
+    localStorage.setItem('usuarioLogado', JSON.stringify(usuario));
+    window.location.href = 'dashboard.html';
+}
+
 
 // =====================================
-// TEMA (CLARO / ESCURO)
+// NAVEGAÇÃO E TEMA
 // =====================================
+function showSection(name) {
+    sections.forEach(s => s.classList.toggle('section-active', s.id === `${name}Section`));
+
+    // "Esqueci a senha" faz parte do fluxo de entrar
+    const activeNav = name === 'forgot' ? 'login' : name;
+    navBtns.forEach(b => b.classList.toggle('nav-btn-active', b.dataset.go === activeNav));
+
+    messageContainer.innerHTML = '';
+}
+
 function initTheme() {
     const toggle = document.getElementById('themeToggle');
     toggle.checked = document.documentElement.dataset.theme === 'dark';
@@ -49,6 +104,18 @@ function initTheme() {
     });
 }
 
+function initPasswordToggles() {
+    document.querySelectorAll('.toggle-pass').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            const mostrar = input.type === 'password';
+
+            input.type = mostrar ? 'text' : 'password';
+            btn.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+        });
+    });
+}
+
 
 // =====================================
 // VALIDAÇÕES
@@ -59,19 +126,44 @@ function isValidEmail(email) {
     return emailRegex.test(email);
 }
 
+function validateLoginForm() {
+    if (!loginEmail.value.trim() || !loginPassword.value) {
+        showMessage('Preencha email e senha', 'error');
+        return false;
+    }
 
-function validateCreateForm() {
-    const name = userName.value.trim();
-    const email = userEmail.value.trim();
-    const password = userPassword.value.trim();
+    if (!isValidEmail(loginEmail.value.trim())) {
+        showMessage('Email inválido', 'error');
+        return false;
+    }
 
-    if (!name || !email || !password) {
+    return true;
+}
+
+function validateRegisterForm() {
+    const name = registerName.value.trim();
+    const email = registerEmail.value.trim();
+    const birth = registerBirth.value;
+    const password = registerPassword.value.trim();
+
+    if (!name || !email || !birth || !password) {
         showMessage('Preencha todos os campos', 'error');
         return false;
     }
 
     if (!isValidEmail(email)) {
         showMessage('Email inválido', 'error');
+        return false;
+    }
+
+    // Datas no formato AAAA-MM-DD podem ser comparadas como texto
+    if (birth > todayISO()) {
+        showMessage('A data de nascimento não pode ser no futuro', 'error');
+        return false;
+    }
+
+    if (birth < '1900-01-01') {
+        showMessage('Data de nascimento inválida', 'error');
         return false;
     }
 
@@ -85,42 +177,74 @@ function validateCreateForm() {
 
 
 // =====================================
-// API - CRIAR USUÁRIO
+// API - ENTRAR
 // =====================================
-async function handleCreateUser(e) {
+async function handleLogin(e) {
     e.preventDefault();
 
-    if (!validateCreateForm()) {
+    if (!validateLoginForm()) {
+        return;
+    }
+
+    let redirecionando = false;
+    setLoading(loginBtn, true, 'Entrando...');
+
+    try {
+        // POST /user/login
+        const { response, data } = await postJson('/user/login', {
+            email: loginEmail.value.trim(),
+            senha: loginPassword.value
+        });
+
+        if (response.ok) {
+            redirecionando = true;
+            entrar(data);
+        } else if (response.status === 401) {
+            // Mensagem única: não revela se o email existe
+            showMessage('Email ou senha incorretos', 'error');
+        } else {
+            showMessage(data.message || 'Não foi possível entrar. Tente novamente.', 'error');
+        }
+
+    } catch (error) {
+        showMessage(`Erro ao conectar com servidor: ${error.message}`, 'error');
+        console.error('Erro ao entrar:', error);
+
+    } finally {
+        if (!redirecionando) {
+            setLoading(loginBtn, false, 'Entrar');
+        }
+    }
+}
+
+
+// =====================================
+// API - CRIAR CONTA
+// =====================================
+async function handleRegister(e) {
+    e.preventDefault();
+
+    if (!validateRegisterForm()) {
         return;
     }
 
     const userData = {
-        nome: userName.value.trim(),
-        email: userEmail.value.trim(),
-        senha: userPassword.value.trim()
+        nome: registerName.value.trim(),
+        email: registerEmail.value.trim(),
+        dataNascimento: registerBirth.value,
+        senha: registerPassword.value.trim()
     };
 
     let redirecionando = false;
-
-    createBtn.disabled = true;
-    createBtn.textContent = 'Criando...';
+    setLoading(registerBtn, true, 'Criando...');
 
     try {
         // POST /user/post
-        const response = await fetch(`${API_URL}/user/post`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(userData)
-        });
-
-        const data = await response.json().catch(() => ({}));
+        const { response, data } = await postJson('/user/post', userData);
 
         if (response.ok) {
-            localStorage.setItem('usuarioLogado', JSON.stringify(data));
             redirecionando = true;
-            window.location.href = 'dashboard.html';
+            entrar(data);
         } else {
             showMessage(
                 data.message || 'Não foi possível criar o usuário. O email pode já estar cadastrado.',
@@ -134,9 +258,48 @@ async function handleCreateUser(e) {
 
     } finally {
         if (!redirecionando) {
-            createBtn.disabled = false;
-            createBtn.textContent = 'Criar Usuário';
+            setLoading(registerBtn, false, 'Criar Usuário');
         }
+    }
+}
+
+
+// =====================================
+// API - ESQUECI A SENHA
+// =====================================
+async function handleForgot(e) {
+    e.preventDefault();
+
+    const email = forgotEmail.value.trim();
+
+    if (!isValidEmail(email)) {
+        showMessage('Informe um email válido', 'error');
+        return;
+    }
+
+    setLoading(forgotBtn, true, 'Enviando...');
+
+    try {
+        // POST /user/esqueci-senha (o servidor deve responder 200 exista o email ou não)
+        const { response, data } = await postJson('/user/esqueci-senha', { email });
+
+        if (response.ok) {
+            showMessage(
+                data.message || 'Se o email estiver cadastrado, você receberá as instruções para redefinir a senha.',
+                'success'
+            );
+        } else if (response.status === 404) {
+            showMessage('A recuperação de senha ainda não está disponível no servidor.', 'info');
+        } else {
+            showMessage(data.message || 'Não foi possível enviar as instruções.', 'error');
+        }
+
+    } catch (error) {
+        showMessage(`Erro ao conectar com servidor: ${error.message}`, 'error');
+        console.error('Erro ao recuperar senha:', error);
+
+    } finally {
+        setLoading(forgotBtn, false, 'Enviar instruções');
     }
 }
 
@@ -146,5 +309,17 @@ async function handleCreateUser(e) {
 // =====================================
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
-    createUserForm.addEventListener('submit', handleCreateUser);
+    initPasswordToggles();
+
+    // Não permite escolher uma data de nascimento futura
+    registerBirth.max = todayISO();
+
+    // Botões e links que trocam de tela (data-go="login|register|forgot")
+    document.querySelectorAll('[data-go]').forEach(el => {
+        el.addEventListener('click', () => showSection(el.dataset.go));
+    });
+
+    loginForm.addEventListener('submit', handleLogin);
+    registerForm.addEventListener('submit', handleRegister);
+    forgotForm.addEventListener('submit', handleForgot);
 });

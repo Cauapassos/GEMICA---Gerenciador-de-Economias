@@ -21,8 +21,10 @@
     <!-- Header -->
     <header class="header">
         <div class="header-container">
-            <h1 class="header-title">GEMICA</h1>
-            <p class="header-subtitle">Gerenciador de Despesas e Economias</p>
+            <h1 class="brand">
+                <img src="logo-gemica-cabecalho.png" alt="GEMICA - Gerenciador de Economias" class="brand-logo brand-logo-claro" height="112">
+                <img src="logo-gemica-cabecalho-escuro.png" alt="GEMICA - Gerenciador de Economias" class="brand-logo brand-logo-escuro" height="112">
+            </h1>
         </div>
     </header>
 
@@ -30,6 +32,11 @@
         <!-- Barra lateral -->
         <aside class="sidebar">
             <div class="sidebar-inner">
+                <nav class="sidebar-nav">
+                    <button type="button" class="nav-btn nav-btn-active" data-go="login">Entrar</button>
+                    <button type="button" class="nav-btn" data-go="register">Criar conta</button>
+                </nav>
+
                 <label class="theme-toggle" for="themeToggle">
                     <span class="switch">
                         <input type="checkbox" id="themeToggle" role="switch">
@@ -45,33 +52,106 @@
             <div class="container">
                 <div id="messageContainer" class="message-container"></div>
 
-                <section class="card">
-                    <h2 class="card-title">Criar Novo Usuário</h2>
-                    <p class="card-subtitle">Ao criar sua conta você entra direto no seu dashboard.</p>
+                <!-- Entrar -->
+                <section id="loginSection" class="section section-active">
+                    <div class="card">
+                        <h2 class="card-title">Entrar</h2>
+                        <p class="card-subtitle">Acesse sua conta para ver seu dashboard.</p>
 
-                    <form id="createUserForm">
-                        <div class="form-group">
-                            <label for="userName" class="form-label">Nome</label>
-                            <input type="text" id="userName" class="form-input" placeholder="Digite o nome completo"
-                                autocomplete="name" required>
-                        </div>
+                        <form id="loginForm">
+                            <div class="form-group">
+                                <label for="loginEmail" class="form-label">Email</label>
+                                <input type="email" id="loginEmail" class="form-input" placeholder="seu@email.com"
+                                    autocomplete="email" required>
+                            </div>
 
-                        <div class="form-group">
-                            <label for="userEmail" class="form-label">Email</label>
-                            <input type="email" id="userEmail" class="form-input" placeholder="seu@email.com"
-                                autocomplete="email" required>
-                        </div>
+                            <div class="form-group">
+                                <label for="loginPassword" class="form-label">Senha</label>
+                                <div class="input-wrap">
+                                    <input type="password" id="loginPassword" class="form-input"
+                                        placeholder="Digite sua senha" autocomplete="current-password" required>
+                                    <button type="button" class="toggle-pass" data-target="loginPassword"
+                                        aria-label="Mostrar ou ocultar senha">Mostrar</button>
+                                </div>
+                            </div>
 
-                        <div class="form-group">
-                            <label for="userPassword" class="form-label">Senha</label>
-                            <input type="password" id="userPassword" class="form-input" placeholder="Mínimo de 6 caracteres"
-                                autocomplete="new-password" minlength="6" required>
-                        </div>
+                            <div class="form-links">
+                                <button type="button" class="link-btn" data-go="forgot">Esqueceu a senha?</button>
+                            </div>
 
-                        <button type="submit" class="btn btn-primary btn-full" id="createBtn">
-                            Criar Usuário
-                        </button>
-                    </form>
+                            <button type="submit" class="btn btn-primary btn-full" id="loginBtn">Entrar</button>
+                        </form>
+
+                        <p class="card-footer">Ainda não tem conta?
+                            <button type="button" class="link-btn" data-go="register">Criar conta</button>
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Criar conta -->
+                <section id="registerSection" class="section">
+                    <div class="card">
+                        <h2 class="card-title">Criar Novo Usuário</h2>
+                        <p class="card-subtitle">Ao criar sua conta você entra direto no seu dashboard.</p>
+
+                        <form id="registerForm">
+                            <div class="form-group">
+                                <label for="registerName" class="form-label">Nome</label>
+                                <input type="text" id="registerName" class="form-input"
+                                    placeholder="Digite o nome completo" autocomplete="name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="registerEmail" class="form-label">Email</label>
+                                <input type="email" id="registerEmail" class="form-input" placeholder="seu@email.com"
+                                    autocomplete="email" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="registerBirth" class="form-label">Data de nascimento</label>
+                                <input type="date" id="registerBirth" class="form-input" autocomplete="bday" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="registerPassword" class="form-label">Senha</label>
+                                <div class="input-wrap">
+                                    <input type="password" id="registerPassword" class="form-input"
+                                        placeholder="Mínimo de 6 caracteres" autocomplete="new-password" minlength="6"
+                                        required>
+                                    <button type="button" class="toggle-pass" data-target="registerPassword"
+                                        aria-label="Mostrar ou ocultar senha">Mostrar</button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-full" id="registerBtn">Criar Usuário</button>
+                        </form>
+
+                        <p class="card-footer">Já tem conta?
+                            <button type="button" class="link-btn" data-go="login">Entrar</button>
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Esqueci a senha -->
+                <section id="forgotSection" class="section">
+                    <div class="card">
+                        <h2 class="card-title">Recuperar senha</h2>
+                        <p class="card-subtitle">Informe seu email e enviaremos as instruções para criar uma nova senha.</p>
+
+                        <form id="forgotForm">
+                            <div class="form-group">
+                                <label for="forgotEmail" class="form-label">Email</label>
+                                <input type="email" id="forgotEmail" class="form-input" placeholder="seu@email.com"
+                                    autocomplete="email" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-full" id="forgotBtn">Enviar instruções</button>
+                        </form>
+
+                        <p class="card-footer">
+                            <button type="button" class="link-btn" data-go="login">Voltar para o login</button>
+                        </p>
+                    </div>
                 </section>
             </div>
         </main>

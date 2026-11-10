@@ -622,3 +622,16 @@ body, .card, .sidebar, .modal-content, .form-input { transition: background-colo
 
 :root[data-theme="dark"] .btn-success:hover { background-color: #25B386; border-color: #25B386; }
 :root[data-theme="dark"] .btn-danger:hover { background-color: #CC4A4A; border-color: #CC4A4A; }
+
+/* =====================================
+   LOGO NO CABEÇALHO (parte do próprio header, sem caixa)
+   ===================================== */
+.header { padding-top: var(--spacing-md); padding-bottom: var(--spacing-md); }
+.brand { margin: 0; line-height: 0; }
+.brand-logo { display: block; height: 112px; width: auto; }
+.brand-logo-escuro { display: none; }
+:root[data-theme="dark"] .brand-logo-claro { display: none; }
+:root[data-theme="dark"] .brand-logo-escuro { display: block; }
+@media (max-width: 480px) {
+    .brand-logo { height: 84px; }
+}
