@@ -88,19 +88,14 @@ body {
    LAYOUT COM BARRA LATERAL
    ===================================== */
 .app { display: flex; flex: 1; align-items: stretch; }
-.sidebar {
-    width: 240px;
-    flex-shrink: 0;
-    background-color: var(--surface);
-    border-right: 1px solid var(--line);
-    padding: var(--spacing-lg) var(--page-padding);
-}
-.sidebar-inner { position: sticky; top: var(--spacing-md); }
 
 .main-container {
     flex: 1;
     min-width: 0;
-    padding: var(--spacing-xl) var(--page-padding) 64px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: var(--spacing-xl) var(--page-padding) 96px;
 }
 .container { max-width: 480px; width: 100%; }
 
@@ -108,9 +103,18 @@ body {
    INTERRUPTOR DE TEMA
    ===================================== */
 .theme-toggle {
+    position: fixed;
+    left: var(--spacing-md);
+    bottom: var(--spacing-md);
+    z-index: 50;
     display: flex;
     align-items: center;
     gap: 12px;
+    padding: 8px 16px 8px 10px;
+    background-color: var(--surface);
+    border: 0.5px solid var(--line);
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     cursor: pointer;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
@@ -268,15 +272,12 @@ body {
 }
 :root[data-theme="dark"] .btn-primary:hover:not(:disabled) { background-color: #5497D6; border-color: #5497D6; }
 
-body, .card, .sidebar, .form-input { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+body, .card, .form-input { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
 
 /* =====================================
    RESPONSIVIDADE
    ===================================== */
 @media (max-width: 768px) {
-    .app { flex-direction: column; }
-    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--line); padding: var(--spacing-md) var(--page-padding); }
-    .sidebar-inner { position: static; }
 }
 @media (max-width: 480px) {
     .main-container { padding: var(--spacing-lg) var(--page-padding) 48px; }
@@ -284,17 +285,13 @@ body, .card, .sidebar, .form-input { transition: background-color 0.2s ease, col
     .header-title { font-size: var(--font-size-xl); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .slider, .slider::before, body, .card, .sidebar, .form-input, .message { transition: none; animation: none; }
+    .slider, .slider::before, body, .card, .form-input, .message { transition: none; animation: none; }
 }
 
 /* =====================================
    NAVEGAÇÃO, SEÇÕES E LINKS
    ===================================== */
-.sidebar-inner { display: flex; flex-direction: column; gap: var(--spacing-lg); }
-.sidebar-nav { display: flex; flex-direction: column; gap: var(--spacing-sm); }
 .nav-btn {
-    width: 100%;
-    text-align: left;
     padding: 10px 20px;
     background-color: transparent;
     border: 0.5px solid var(--line);
@@ -363,8 +360,6 @@ body, .card, .sidebar, .form-input { transition: background-color 0.2s ease, col
 }
 
 @media (max-width: 768px) {
-    .sidebar-nav { flex-direction: row; }
-    .nav-btn { text-align: center; flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
     .section-active, .nav-btn { animation: none; transition: none; }
@@ -381,4 +376,16 @@ body, .card, .sidebar, .form-input { transition: background-color 0.2s ease, col
 :root[data-theme="dark"] .brand-logo-escuro { display: block; }
 @media (max-width: 480px) {
     .brand-logo { height: 84px; }
+}
+
+/* =====================================
+   NAVEGAÇÃO NO CABEÇALHO (canto direito)
+   ===================================== */
+.header-flex { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-md); flex-wrap: wrap; }
+.header-nav { display: flex; align-items: center; gap: var(--spacing-sm); margin-left: auto; }
+.header-nav .nav-btn { background-color: var(--surface); }
+.header-nav .nav-btn:hover { background-color: var(--hover-bg); }
+.header-nav .nav-btn-active, .header-nav .nav-btn-active:hover {
+    background-color: var(--color-blue-dark);
+    border-color: var(--color-blue-dark);
 }

@@ -27,8 +27,8 @@ public class UserService {
     public User atualizar(Long id, User dadosNovos){
         User usuario = userRepository.findById(id).orElseThrow(() -> new RuntimeException("Usuario nao encotrnado"));
         userRepository.findById(id);
-        usuario.setEmail(usuario.getEmail());
-        usuario.setSaldo(usuario.getSaldo());
+        usuario.setEmail(dadosNovos.getEmail());
+        usuario.setSaldo(dadosNovos.getSaldo());
         return userRepository.save(usuario);
     }
 

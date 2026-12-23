@@ -20,32 +20,19 @@
 <body>
     <!-- Header -->
     <header class="header">
-        <div class="header-container">
+        <div class="header-container header-flex">
             <h1 class="brand">
                 <img src="logo-gemica-cabecalho.png" alt="GEMICA - Gerenciador de Economias" class="brand-logo brand-logo-claro" height="112">
                 <img src="logo-gemica-cabecalho-escuro.png" alt="GEMICA - Gerenciador de Economias" class="brand-logo brand-logo-escuro" height="112">
             </h1>
+            <nav class="header-nav" aria-label="Acesso">
+                <button type="button" class="nav-btn" data-go="register">Criar conta</button>
+                <button type="button" class="nav-btn nav-btn-active" data-go="login">Entrar</button>
+            </nav>
         </div>
     </header>
 
     <div class="app">
-        <!-- Barra lateral -->
-        <aside class="sidebar">
-            <div class="sidebar-inner">
-                <nav class="sidebar-nav">
-                    <button type="button" class="nav-btn nav-btn-active" data-go="login">Entrar</button>
-                    <button type="button" class="nav-btn" data-go="register">Criar conta</button>
-                </nav>
-
-                <label class="theme-toggle" for="themeToggle">
-                    <span class="switch">
-                        <input type="checkbox" id="themeToggle" role="switch">
-                        <span class="slider"></span>
-                    </span>
-                    <span>Modo escuro</span>
-                </label>
-            </div>
-        </aside>
 
         <!-- Conteúdo -->
         <main class="main-container">
@@ -156,6 +143,16 @@
             </div>
         </main>
     </div>
+
+
+    <!-- Modo claro/escuro (canto inferior esquerdo) -->
+    <label class="theme-toggle" for="themeToggle">
+        <span class="switch">
+            <input type="checkbox" id="themeToggle" role="switch">
+            <span class="slider"></span>
+        </span>
+        <span>Modo escuro</span>
+    </label>
 
     <script src="login.js"></script>
 </body>
