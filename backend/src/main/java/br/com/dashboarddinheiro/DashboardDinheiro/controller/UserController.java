@@ -34,4 +34,6 @@ public class UserController {
         User usuarioAtualizado = userService.atualizar(id, user);
         return ResponseEntity.ok(usuarioAtualizado);
     }
+
+
 }
