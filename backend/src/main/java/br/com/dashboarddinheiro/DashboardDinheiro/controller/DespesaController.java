@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/despesa")
 @CrossOrigin(origins = "http://localhost:3000")
@@ -17,5 +19,11 @@ public class DespesaController {
     ResponseEntity<Despesa> salvar(@RequestBody Despesa despesa){
         Despesa despesaSalva = despesaService.Salvar(despesa);
         return ResponseEntity.ok(despesaSalva);
+    }
+
+    @GetMapping("/categoria/{categoriaId}")
+    ResponseEntity<List<Despesa>> getByCategoria(@RequestParam String nomeCategoria){
+        List<Despesa> despesas = despesaService.buscarPorCategoria(nomeCategoria);
+        return ResponseEntity.ok(despesas);
     }
 }

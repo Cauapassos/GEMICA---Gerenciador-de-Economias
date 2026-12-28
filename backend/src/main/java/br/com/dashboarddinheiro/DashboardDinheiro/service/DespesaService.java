@@ -1,9 +1,12 @@
 package br.com.dashboarddinheiro.DashboardDinheiro.service;
 
+import br.com.dashboarddinheiro.DashboardDinheiro.controller.DespesaController;
 import br.com.dashboarddinheiro.DashboardDinheiro.model.Despesa;
 import br.com.dashboarddinheiro.DashboardDinheiro.repository.DespesaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class DespesaService {
@@ -22,5 +25,9 @@ public class DespesaService {
         despesaRepository.findById(id);
         despesa.setValor(dadosNovos.getValor());
         return despesaRepository.save(despesa);
+    }
+
+    public List<Despesa> buscarPorCategoria(String nomeCategoria){
+        return despesaRepository.findByCategoria(nomeCategoria);
     }
 }
